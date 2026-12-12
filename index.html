@@ -936,6 +936,51 @@ body{--ink:#131324;--shade4:#100f21db}
  #hud #stats .stat:nth-child(3){display:none}
 }
 #shareLap{color:#91f3ff;border:1px solid #91f3ff77;border-radius:28px;padding:10px 18px}
+
+/* Continuous steering with separate throttle and power controls. */
+#pad,#pad *{touch-action:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+#lessonEnd{position:absolute;inset:0;z-index:12;background:#0d0a1cbd;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;pointer-events:auto}
+#lessonEnd strong{font-size:clamp(26px,5vw,50px);font-weight:950;font-style:italic;letter-spacing:-.05em}
+#lessonEnd button,#gasToggle{border-radius:24px;background:#24233a;color:#fff;padding:13px 21px}
+#lessonEnd #lessonRace{background:var(--acid);color:#141327}
+#hud.learning :is(#dial,#map,#stats,#pulseTags,#pulseHub,#gridTitle){display:none!important}
+#hud.learning #notice{background:#14132af0;color:white;font-size:clamp(15px,2.25vw,22px);top:19%;border-radius:22px}
+#hud.learning #count{top:34%}
+#hud.learning #format{max-width:60vw;left:50%}
+#hud.learning:has(#lessonEnd:not([hidden])) :is(#format,#pad,#notice,#count){display:none}
+#app:has(#lessonEnd:not([hidden])) #tools{display:none}
+#pad button.learnNow{box-shadow:0 0 0 3px var(--acid),0 0 25px #ddff4466}
+@media (orientation:landscape) and (pointer:coarse),(orientation:landscape) and (max-width:640px){
+ #hud{--keyW:clamp(44px,calc((100vw - var(--sl) - var(--sr) - 212px) / 6.8),84px);--keyH:clamp(52px,18dvh,78px)}
+ #hud #pad{left:calc(var(--sl) + 12px);right:calc(var(--sr) + 12px);bottom:max(var(--sb),14px)}
+ #hud #pad section{gap:5px}
+ #hud #pad button{width:var(--keyW);height:var(--keyH);border-radius:16px;background:#100e24ca;border:1px solid #ffffff60;transition:none;transform:none;box-sizing:border-box;padding:0}
+ #hud #pad button[data-key=KeyA],#hud #pad button[data-key=KeyD]{width:calc(var(--keyW) * 1.2);font-size:26px}
+ #hud #pad button[data-key=KeyA]{border-radius:20px 0 0 20px;margin-right:-5px;border-right:0}
+ #hud #pad button[data-key=KeyD]{border-radius:0 20px 20px 0}
+ #hud #pad #throttleTouch{width:calc(var(--keyW) * 1.24);background:var(--acid)}
+ #hud #pad #throttleTouch.coast{background:#233043e8;color:#e4f8ff}
+ #hud #pad button.active,#hud #pad #throttleTouch.active{background:#e0ff43;color:#101329;border-color:#f7ffca;box-shadow:inset 0 -5px 0 #13253142}
+ #hud #pad button[data-key=KeyS].active{background:#ff8165}
+ #hud #pulseHub{width:min(245px,calc(100vw - var(--sl) - var(--sr) - 6.8 * var(--keyW) - 56px));bottom:max(var(--sb),14px)}
+ #hud #pulseActions button{min-height:calc(var(--keyH) - 10px);border-radius:12px}
+ #hud #map,#hud #dial{bottom:calc(max(var(--sb),14px) + var(--keyH) + 8px)}
+ #hud #pad button.small{font-size:clamp(9px,1.55vw,12px)}
+}
+@media(orientation:landscape) and (max-width:529px){
+ #hud #pulseHub{width:171px;bottom:calc(max(var(--sb),14px) + 65px)}
+}
+#pad button:active,#pad button:hover{transform:none}
+#hud #pad button.learnNow{box-shadow:0 0 0 3px var(--acid),0 0 20px #ddff4444}
+#hud #pad button.active.learnNow{background:#fff;color:#151327}
+@media(orientation:landscape) and (max-height:420px){
+ #phonePage:has(.driveIntro){padding:8px 13px 14px}
+ #phonePage .driveIntro h3{font-size:22px;margin:3px 0}
+ #phonePage .driveIntro .pText{font-size:13px;margin:6px 0;line-height:1.32}
+ #phonePage .driveIntro button{min-height:41px;margin:6px 0}
+ #panel:has(#gasToggle:not([hidden])){padding-top:48px;gap:6px}
+ #gasToggle{min-height:40px;padding:8px 17px}
+}
 </style></head><body>
 <canvas id="world"></canvas><div class="full" id="shade"></div>
 <div id="app">
@@ -1015,11 +1060,12 @@ body{--ink:#131324;--shade4:#100f21db}
 </div>
 
 
+ <div id="lessonEnd" hidden><strong>Ready to race</strong><button id="lessonRace">Race Coral Coast →</button><button id="lessonExit">Garage</button></div>
  <div id="pad"><section><button data-key="KeyA" aria-label="Steer left">❮</button><button data-key="KeyD" aria-label="Steer right">❯</button><button data-key="Space" class="small">DRIFT</button></section><section><button data-key="ShiftLeft" class="small">BOOST</button><button data-key="KeyS" class="small">BRAKE</button><button id="throttleTouch" data-key="KeyW">GO</button></section></div></div>
 
 <div id="panel" class="full" hidden>
  <div class="tag"><i class="flag"></i><span id="raceName">Coral Coast</span></div><h2 id="heading"></h2>
- <div id="result"></div><div id="debrief" hidden></div><button hidden id="shareLap" class="plain">Share lap ghost</button><button hidden id="shareNeon">Challenge a friend</button>
+ <button hidden id="gasToggle" class="plain">Throttle</button><div id="result"></div><div id="debrief" hidden></div><button hidden id="shareLap" class="plain">Share lap ghost</button><button hidden id="shareNeon">Challenge a friend</button>
  <div class="stack"><button class="go" id="resume">Resume</button><button id="restart" class="go secondary">Restart</button></div>
  <div class="stack"><button id="watch" class="plain" title="Instant replay and photo mode (O)">Replay</button><button id="pit" class="plain">Garage</button><button id="editRace" class="plain">Race setup</button><button id="quit" class="plain">Quick play</button></div>
 </div>
@@ -89265,7 +89311,7 @@ const vehicleAudio=(()=>{
   let trigger=typeof padButton==='function'?cut(0,1,padButton(7)):0;
   if(trigger>.27&&!triggerDown)wake();
   triggerDown=trigger>.27;
-  let asleep=blocked()||(typeof guideOpen!=='undefined'&&guideOpen)||(typeof sheet!=='undefined'&&sheet)||(typeof document!=='undefined'&&document.hidden);
+  let asleep=(typeof meet!=='undefined'&&meet?.lesson?.ready)||blocked()||(typeof guideOpen!=='undefined'&&guideOpen)||(typeof sheet!=='undefined'&&sheet)||(typeof document!=='undefined'&&document.hidden);
   let pressed=garage&&!asleep&&typeof revving!=='undefined'&&!!revving;
   let pedal=pressed?(triggerDown&&!keys.KeyV?trigger:1):0;
   if(!garage||asleep)runout=0;else if(pressed)runout=t+.58;
@@ -89911,7 +89957,7 @@ function launch(request=null){
  if(request==null&&loan)normalLoadout();
  lineupDrivers(request);
  getReady();closeSheets();rollCamera();
- loadCircuit(routeId);raceGarage();reset();raceReset(request);powers.reset();coursePlay.reset();
+ loadCircuit(routeId);raceGarage();reset();raceReset(request);driving.reset();powers.reset();coursePlay.reset();
  for(let c of cars)c.think=0;queueChangeovers();
  recorded=[];traceTick=simBank=0;runKey=keyFor()+(meet.neon?'.neon':'');oldBest=meet.bank?Infinity:bestOf(runKey);
  timingDesk.start();
@@ -89942,7 +89988,7 @@ function simulate(dt){
   if(syncSpecial(dt))return;
   checkSwap(me)
  }else{
-  if(practice){coursePlay.step(dt);salvage.step(prevS,prevX);retainFrame();return}
+  if(practice){if(meet.lesson)driving.step(dt);else{coursePlay.step(dt);salvage.step(prevS,prevX)}retainFrame();return}
   if(meet?.bank&&overtime.step(dt,prevS,prevX))return;
   traceTick+=dt;
   if(traceTick>.07999){traceTick-=.08;captureSample()}
@@ -93262,7 +93308,7 @@ function renderGarage(dt){
 let sheet=false,originalChoices=null;
 const coarse=()=>matchMedia('(pointer:coarse)').matches||innerWidth<641;
 function change(m){
- mode=m;challenge.display(m);show('#shareNeon',m==='done'&&!!meet?.neon);show('#debrief',m==='done'&&!!meet?.settled);samples=elapsed=0;show('#watch',time>.16&&(m==='paused'||m==='done'));
+ mode=m;show('#gasToggle',m==='paused'&&coarse());driving.label();challenge.display(m);show('#shareNeon',m==='done'&&!!meet?.neon);show('#debrief',m==='done'&&!!meet?.settled);samples=elapsed=0;show('#watch',time>.16&&(m==='paused'||m==='done'));
  let playing=m==='race'||m==='count';show('#manual',!playing);
  show('#hud',playing);show('#pause',playing);show('#camera',playing);show('#menu',m==='menu');show('#quality',!playing);
  show('#garage',m==='garage');show('#panel',m==='paused'||m==='done');show('#tools',!sheet);
@@ -93300,7 +93346,7 @@ function openBook(){
 }
 function commitBook(workshop=false){
  const course=routeId,format=eventId;
- normalLoadout();routeId=course;eventId=format;lineupDrivers();saveSettings();
+ normalLoadout();routeId=course;eventId=format;lineupDrivers();driving.save();saveSettings();
  if(workshop)goGarage('fleet');else launch()
 }
 function closeBook(){
@@ -93341,7 +93387,7 @@ function buildBook(){
  setText('#eventStartText',eventId==='ghost'?'Start trial':'Start race')
 }
 function pause(){
- if(sheet)return;
+ if(sheet||meet?.lesson?.ready)return;
  if(mode==='paused'){clearKeys();last=performance.now();change(previous);return}
  if(!['count','race'].includes(mode))return;
  previous=mode;clearKeys();setText('#heading','PAUSED');
@@ -93459,7 +93505,7 @@ function hud(){
  setText('#notice',grid.hidden?notice:'');
  $('#flash').style.boxShadow=swapFlash?'inset 0 0 180px #c7fcff':'inset 0 0 90px #ff3425';
  $('#flash').style.opacity=reduced?0:max(swapFlash,impact*.43);
- paintMap();raceFormatHUD()
+ paintMap();raceFormatHUD();driving.draw()
 }
 
 const stick={x:0,z:0};
@@ -93555,12 +93601,27 @@ function wireControls(){
  joystick.onpointerdown=e=>{joystick.setPointerCapture(e.pointerId);moveStick(e)};
  joystick.onpointermove=e=>{if(joystick.hasPointerCapture(e.pointerId))moveStick(e)};
  joystick.onpointerup=joystick.onlostpointercapture=joystick.onpointercancel=clearStick;
- // Own each contact separately. Sliding across adjacent steering buttons
- // should reverse a turn without lifting the thumb or cancelling the throttle.
+ // A contact owns its action until release. On touch screens track fingers by
+ // identifier, independent of browser pointer capture and the primary finger.
  const contacts=new Map(),held=new Set(),buttons=Array.from(document.querySelectorAll('[data-key]'));
+ const padRoot=$('#pad'),left=$('[data-key=KeyA]'),right=$('[data-key=KeyD]');
+ const isTurn=k=>k==='KeyA'||k==='KeyD';
+ const touchPad='ontouchstart' in window;
+ let order=0;
  function sync(key){
-  let pressed=false;
-  for(const q of contacts.values())if(q.key===key||q.extra===key)pressed=true;
+  let pressed=false,turn=null;
+  for(const q of contacts.values()){
+   if(q.key===key||q.extra===key)pressed=true;
+   if(isTurn(q.key)&&(!turn||turn.order<q.order))turn=q
+  }
+  if(isTurn(key)){
+   for(const el of [left,right]){
+    const k=el.dataset.key;
+    keys[k]=turn?turn.key===k:held.has(k);
+    el.classList.toggle('active',!!turn&&turn.key===k)
+   }
+   return
+  }
   keys[key]=pressed||held.has(key);
   for(const el of buttons)if(el.dataset.key===key||key==='coast'&&el.dataset.key==='KeyW'){
    el.classList.toggle('active',Array.from(contacts.values()).some(q=>q.button===el||q.extra===el.dataset.key))
@@ -93568,46 +93629,74 @@ function wireControls(){
  }
  releasePad=()=>{contacts.clear();held.clear()};
  function release(id){
-  const q=contacts.get(id);
-  if(!q)return;
+  const q=contacts.get(id);if(!q)return;
   contacts.delete(id);sync(q.key);if(q.extra)sync(q.extra)
  }
- function pointButton(el,id){
-  let key=el.dataset.key;
-  if(autoGas&&mode==='race'&&key==='KeyW')key='coast';
-  if(contacts.get(id)?.button===el)return;
-  release(id);contacts.set(id,{button:el,key});sync(key)
+ function begin(el,id,y){
+  const rev=el.dataset.key==='KeyV'&&mode==='garage'&&!phoneTab&&!guideOpen;
+  if(meet?.lesson?.ready||(!rev&&mode!=='race'&&mode!=='count')||sheet||guideOpen||$('#wideHelp').open)return;
+  release(id);
+  const key=autoGas&&mode==='race'&&el.dataset.key==='KeyW'?'coast':el.dataset.key;
+  const divider=isTurn(key)?right.getBoundingClientRect?.().left:null;
+  contacts.set(id,{button:el,key,startY:y,divider,order:++order});
+  sync(key);readySound()
+ }
+ function move(id,x,y){
+  const q=contacts.get(id);if(!q)return;
+  const steering=isTurn(q.key);
+  if(q.startY!=null&&(steering||q.key==='KeyW'&&!autoGas)){
+   const lift=q.startY-y,extra=steering?'Space':'ShiftLeft';
+   if((!q.extra&&lift>=34)||(q.extra&&lift<=16)){
+    q.extra=q.extra?null:extra;sync(extra)
+   }
+  }
+  if(!steering)return;
+  // The centre seam is the only boundary. Sliding above or below the arrows
+  // still steers. A small hysteresis prevents chatter along that seam.
+  let hit;
+  if(q.divider>0)hit=x<q.divider-4?left:x>q.divider+4?right:q.button;
+  else hit=document.elementFromPoint?.(x,y)?.closest?.('[data-key]');
+  if(hit&&isTurn(hit.dataset.key)&&hit!==q.button){
+   q.button=hit;q.key=hit.dataset.key;q.order=++order;sync(q.key)
+  }
+ }
+ if(touchPad){
+  const fingers=new Set();
+  const track=e=>{
+   let handled=false;
+   for(const t of Array.from(e.changedTouches)){
+    const id='finger'+t.identifier;
+    if(e.type==='touchstart'){
+     const el=t.target?.closest?.('[data-key]');
+     if(!el||!padRoot.contains(el))continue;
+     begin(el,id,t.clientY);if(!contacts.has(id))continue;
+     fingers.add(id)
+    }else if(!fingers.has(id))continue;
+    else if(e.type==='touchmove')move(id,t.clientX,t.clientY);
+    else{release(id);fingers.delete(id)}
+    handled=true
+   }
+   if(handled&&e.cancelable)e.preventDefault()
+  };
+  for(const event of ['touchstart','touchmove','touchend','touchcancel'])
+   padRoot.addEventListener(event,track,{passive:false});
+  releasePad=()=>{contacts.clear();held.clear();fingers.clear()}
  }
  for(const el of buttons){
   el.onpointerdown=e=>{
-   const garageRev=el.dataset.key==='KeyV'&&mode==='garage'&&!phoneTab&&!guideOpen;
-   if((!garageRev&&!['race','count'].includes(mode))||sheet||e.button>0)return;
-   el.setPointerCapture(e.pointerId);readySound();pointButton(el,e.pointerId);
-   const q=contacts.get(e.pointerId);
-   if(e.pointerType==='touch'||e.pointerType==='pen')q.startY=e.clientY
+   if(e.button>0||touchPad&&e.pointerType==='touch'&&padRoot.contains(el))return;
+   begin(el,e.pointerId,['touch','pen'].includes(e.pointerType)?e.clientY:null);
+   if(contacts.has(e.pointerId))try{el.setPointerCapture(e.pointerId)}catch{}
   };
-  el.onpointermove=e=>{
-   const id=e.pointerId,q=contacts.get(id);
-   if(!q)return;
-   const steering=q.key==='KeyA'||q.key==='KeyD';
-   if(q.startY!=null&&(steering||q.key==='KeyW'&&!autoGas)){
-    const lift=q.startY-e.clientY,extra=steering?'Space':'ShiftLeft';
-    // Two separate thresholds keep a thumb near the edge from chattering.
-    if((!q.extra&&lift>=28)||(q.extra&&lift<=13)){
-     q.extra=q.extra?null:extra;sync(extra)
-    }
-   }
-   if(!steering)return;
-   const hit=document.elementFromPoint?.(e.clientX,e.clientY)?.closest?.('[data-key]');
-   if(hit&&['KeyA','KeyD'].includes(hit.dataset.key)&&hit!==q.button){
-    pointButton(hit,id);contacts.get(id).startY=e.clientY
-   }
-  };
+  el.onpointermove=e=>move(e.pointerId,e.clientX,e.clientY);
   el.onlostpointercapture=el.onpointercancel=el.onpointerup=e=>{
    if(e.pointerId!=null)release(e.pointerId);
    else for(const [id,q] of contacts)if(q.button===el)release(id)
   }
  }
+ window.addEventListener('pointermove',e=>{if(!e.target?.closest?.('[data-key]'))move(e.pointerId,e.clientX,e.clientY)});
+ for(const name of ['pointercancel','pointerup'])window.addEventListener(name,e=>release(e.pointerId));
+ padRoot.addEventListener('contextmenu',e=>e.preventDefault());
  window.addEventListener('keydown',e=>{
   if(e.metaKey||e.ctrlKey||e.altKey)return;
   if(phoneTab){pocketKey(e);return}
@@ -94758,6 +94847,7 @@ function phoneDraw(stay=false){
    '<div class="pPair">'+act('replay','',symbol('replay')+' Photos','pSoft')+act('rest','',symbol('rest')+' Clock','pSoft')+'</div>'+
    ((!careerOK||!saveOK)?noteP('Storage unavailable. Use Records → Save &amp; restore before closing the game.'):'')
  }
+ if(tab==='learn')html=driving.page();
  if(tab==='laps')html=challenge.board(a);
  if(tab==='lapInvite')html=challenge.page();
  if(tab==='hunt')html=salvage.page();
@@ -94765,6 +94855,7 @@ function phoneDraw(stay=false){
  if(tab==='race'){
   html=labelP('Pier 03  /  Calendar','Races')+
    '<div class="pPair">'+act('setup','','Race now')+act('modes','','Arcade','pSoft')+'</div>'+
+   rowP('learn','','Driving school','Learn the controls at your pace')+
    rowP('neon','','Neon Run','Gold chains  ·  Daily challenge')+
    rowP('laps',routeId,'Lap board','Time trials  ·  Share your ghost')+
    rowP('hunt','','Project Outrider',salvage.hint())+
@@ -94912,6 +95003,8 @@ function attend(at){
 function pocketAction(k,a=''){
  const d=career.driver;
  switch(k){
+  case 'learnGas':driving.setGas();return;
+  case 'lesson':driving.save();startMeet({kind:'test',lesson:true,venue:'coast',title:'Driving school'});return;
   case 'soloGo':if(venueIDs.includes(a))startMeet({event:'ghost',venue:a});return;
   case 'sendLap':challenge.sendBest(a);return;
   case 'lapGo':challenge.go();return;
@@ -95148,7 +95241,7 @@ function restoreProgress(){
  const q=restorePreview;
  phoneShut();
  Object.assign(career,q.profile);Object.assign(builds,q.fleet);
- garageId=selectedId=q.id;routeId=q.route;eventId=q.event;view=q.cam;drivingAid=q.aid;difficulty=q.level;showLine=q.line;autoGas=q.autoGas;
+ garageId=selectedId=q.id;routeId=q.route;eventId=q.event;view=q.cam;drivingAid=q.aid;difficulty=q.level;showLine=q.line;autoGas=q.autoGas;driving.save();
  medals.clear();for(const key of q.stamps)medals.add(key);
  const stored=saveJSON(medalKey,[...medals]);
  invitation=null;lastInvite=-1;wardrobeSpin=0;showcaseFilm=null;profileView='stats';rollCamera();
@@ -95410,7 +95503,7 @@ const salvage=(()=>{
  }
  function draw(menu){
   if(crate)crate.visible=false;
-  if(!practice||menu||mode==='garage'||found(routeId))return;
+  if(meet?.lesson||!practice||menu||mode==='garage'||found(routeId))return;
   const [fraction,x]=finds[routeId],s=L*fraction;
   if(abs(mod(s-me.s+L*.5)-L*.5)>280)return;
   if(!crate)make();
@@ -95588,6 +95681,77 @@ const challenge=(()=>{
   show('#shareLap',ok);if(ok)setText('#shareLap','Share lap ghost')
  }
  return {board,sendBest,encode,parse,wire,display,go,page,send}
+})();
+
+// A short, optional, single-car lesson. Progress comes from real inputs.
+const driving=(()=>{
+ const phone=matchMedia('(pointer:coarse)').matches||!!window.navigator?.maxTouchPoints&&innerWidth<1100;
+ const key='afterglow.touch.v1';
+ function save(){if(phone)saveJSON(key,{auto:autoGas,seen:true})}
+ function setGas(){
+  clearKeys();autoGas=!autoGas;save();saveSettings();label();
+  if(phoneTab==='learn')phoneDraw(true)
+ }
+ function label(){
+  setText('#gasToggle','Throttle · '+(autoGas?'Auto':'Manual'));
+  $('#gasToggle').setAttribute('aria-pressed',String(autoGas))
+ }
+ function wire(){
+  const pref=loadJSON(key);
+  if(phone)autoGas=typeof pref?.auto==='boolean'?pref.auto:true;
+  $('#gasToggle').onclick=setGas;label();
+  $('#lessonRace').onclick=()=>{
+   if(!meet?.lesson?.ready)return;
+   startMeet({venue:'coast',event:'circuit'})
+  };
+  $('#lessonExit').onclick=returnToPad;
+  if(phone&&!pref?.seen&&!phoneTab&&!window.location?.hash){
+   phoneOpen('learn');save()
+  }
+ }
+ function page(){
+  return '<div class="driveIntro">'+labelP('Driving school','Your first drive')+
+   noteP(autoGas?'The car accelerates for you. Steer with your left thumb and brake with your right.':'Hold GO with your right thumb. Use your left thumb to steer.')+
+   act('lesson','','Try the controls  →')+
+   act('close','','Skip to garage','pSoft')+
+   act('learnGas','','Throttle · '+(autoGas?'Auto':'Manual'),'pSoft')+
+   noteP('Switch throttle any time in Pause. Practise again from Phone → Races.')+'</div>'
+ }
+ function reset(){
+  const active=meet.request.lesson===true;
+  if(active)meet.lesson={index:0,held:0,ready:false};
+  show('#lessonEnd',false);
+  $('#hud').classList.toggle('learning',active);
+  for(const el of document.querySelectorAll('#pad button'))el.classList.remove('learnNow')
+ }
+ function step(dt){
+  const b=meet.lesson;if(!b||b.ready)return;
+  const ok=[me.v>4,steer<-.17,steer>.17,boosting,brake>.45][b.index];
+  b.held=ok?b.held+dt:0;
+  if(b.index===3&&!boosting)charge=max(charge,.42);
+  if(b.held>=[.1,.115,.115,.23,.23][b.index]){
+   b.index++;b.held=0;ping(520+110*b.index,.12,.08);
+   if(b.index===5){
+    b.ready=true;clearKeys();show('#lessonEnd',true);ping(1379);sound()
+   }
+  }
+ }
+ function draw(){
+  const b=meet?.lesson;
+  if(!b)return;
+  const i=b.index;
+  setText('#format',b.ready?'DRIVE COMPLETE':'PRACTICE   '+(i+1)+' / 5');
+  const cue=coarse()?['Hold GO','Steer left','Steer right','Hold BOOST','Press BRAKE']:['Hold W','Steer left · A','Steer right · D','Hold Shift','Press S'];
+  if(autoGas)cue[0]='Auto acceleration';
+  if(!autoGas&&i===3&&me.v<6)cue[3]=coarse()?'Hold GO and slide up':'Hold W and Shift';
+  setText('#notice',b.ready?'':cue[i]);
+  const k=[autoGas?'':'KeyW','KeyA','KeyD','ShiftLeft','KeyS'][i];
+  if(b.last!==i){
+   for(const el of document.querySelectorAll('#pad button'))el.classList.toggle('learnNow',el.dataset.key===k);
+   b.last=i
+  }
+ }
+ return {wire,save,label,page,reset,step,draw,setGas}
 })();
 
 // The start zone is shared by races and their replays. The whole crowd fits
@@ -97350,6 +97514,7 @@ const stepTime=1/120;
 function tick(now){
  requestAnimationFrame(tick);
  let wall=max(0,(now-last)/1000),dt=clamp(wall,0,.15);last=now;
+ if(meet?.lesson?.ready&&mode==='race')return;
  pollPad();radio.tick();
  if(mode==='paused'||mode==='done'||sheet||guideOpen||document.hidden)return;
  if(mode==='replay'){advanceReplay(dt);return}
@@ -97365,7 +97530,7 @@ function tick(now){
   }else{
    if(mode==='count')warmChangeovers();
    simBank+=dt;
-   while(simBank>=stepTime&&mode!=='done'){simulate(stepTime);simBank-=stepTime}
+   while(simBank>=stepTime&&mode!=='done'&&!meet?.lesson?.ready){simulate(stepTime);simBank-=stepTime}
    sound()
   }
  }
@@ -97373,13 +97538,13 @@ function tick(now){
 }
 function init(){
  wireControls();resize();home();returnToPad();render(0);
- show('#ignition',false);neon.wire();challenge.wire();
+ show('#ignition',false);neon.wire();challenge.wire();driving.wire();
  requestAnimationFrame(tick)
 }
 init();
 
 ;(()=>{
- const current='c72d3c737c2ba086';
+ const current='9b60b39e428c269c';
  let pending='',busy=false;
  const button=document.createElement('button');
  button.textContent='Update ready · Reload';
