@@ -1,6 +1,11 @@
 <!doctype html><html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><title>AFTERGLOW IV • Port Lights</title>
+<meta name="theme-color" content="#100e22">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Afterglow">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon-180.png"><link rel="icon" href="./icon-192.png">
 <style>
-*{box-sizing:border-box}body{margin:0;background:#100e22;color:white;font:600 15px Arial,Helvetica,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none;--acid:#e0ff43;--p:clamp(18px,3.6vw,70px)}
+*{box-sizing:border-box}html{overscroll-behavior:none}body{margin:0;background:#100e22;color:white;font:600 15px Arial,Helvetica,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none;--acid:#e0ff43;--p:clamp(18px,3.6vw,70px)}
 canvas#world,.full{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #shade{background:radial-gradient(ellipse at 50% 52%,transparent 48%,rgba(4,2,19,.25) 100%),linear-gradient(#09051d63,transparent 23%,transparent 70%,#07041f88);z-index:1}
 #app{position:absolute;inset:0;z-index:2}button{font:inherit;color:inherit;cursor:pointer;border:0;pointer-events:auto;touch-action:none;transition:background .18s,transform .18s}button:hover{transform:scale(1.04)}button:active{transform:scale(.95)}button:focus-visible{outline:3px solid white;outline-offset:4px}
@@ -418,6 +423,38 @@ body{--p:clamp(20px,min(4vw,5vh),70px);--shade:#101025e6;--muted:#bac0d4;--edge:
  #tourProgress{white-space:normal;max-width:66%;text-align:right}
 }
 @media(max-width:505px){#pad{bottom:max(12px,env(safe-area-inset-bottom))}#hud:has(#pulseHub:not([hidden])) #pulseHub{bottom:calc(78px + env(safe-area-inset-bottom))}}
+
+/* The canvas bleeds to the edges. Keep interactive layers inside the display. */
+:root{--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
+#app,canvas#world,#shade{height:100dvh;bottom:auto}
+#wideHelp{width:min(390px,90vw);max-height:90dvh;overflow:auto;touch-action:pan-y;padding:22px;background:#141328;color:white;border:1px solid #ffffff38;border-radius:22px;box-shadow:0 20px 70px #0008}
+#wideHelp::backdrop{background:#08061bcc}
+#wideHelp strong{font-size:24px;letter-spacing:-1px}
+#wideHelp p{line-height:1.5;font-weight:500;color:#e2e1ed}
+#wideClose{background:var(--acid);color:#100e22;padding:13px 25px;border-radius:40px}
+@media(pointer:coarse),(max-height:540px){
+ #tools{right:calc(var(--sr) + 10px);top:calc(var(--st) + 8px)}
+ #tools button.round{min-width:36px;min-height:36px}
+ #stats{left:calc(var(--sl) + 10px);top:calc(var(--st) + 10px)}
+ #map{left:calc(var(--sl) + 10px)}
+ #dial{right:calc(var(--sr) + 10px)}
+ #pad{left:calc(var(--sl) + 10px);right:calc(var(--sr) + 10px);bottom:max(10px,var(--sb))}
+ #pad button{width:clamp(46px,min(8vw,17dvh),78px);height:clamp(46px,min(8vw,17dvh),78px)}
+ #joystick{left:calc(var(--sl) + 12px);bottom:max(12px,var(--sb))}
+ #quality{width:auto!important}
+}
+@media(orientation:landscape) and (max-height:450px){
+ #map,#dial{bottom:calc(max(10px,var(--sb)) + 19dvh)}
+ #dial{width:112px}#speed{font-size:36px}#map{width:90px}
+ #tools{gap:4px}#tools #quality{padding:0 9px}#quality svg{display:none}
+ #tools button.round{backdrop-filter:none;background:#0d0e23b0}
+ #pad button{backdrop-filter:none;background:#121129ad}
+}
+@media(orientation:landscape) and (max-height:315px){
+ #modelLabel,#rpm{display:none}#map{width:68px}#speed{font-size:29px}
+ #dial{width:98px}#pad button.small{font-size:10px}
+ #stats .stat strong{font-size:16px}
+}
 /* One tank for the two signature controls and boost. */
 #pulseHub{
  --ink:#111125;--tint:var(--acid);position:absolute;left:50%;bottom:max(25px,var(--p));
@@ -826,6 +863,14 @@ body{--ink:#131324;--shade4:#100f21db}
 .splitSheet span{font-size:.8em;font-weight:800}
 .splitSummary{margin-top:8px}
 @media(max-width:450px){.splitSheet>div{padding:0 3px}.splitSheet strong{font-size:13px}}
+@media (orientation:landscape) and (max-height:540px),(pointer:coarse) and (orientation:landscape){
+ #identity,#garageHome{translate:var(--sl) var(--st)}
+ #launchers{right:calc(var(--sr) + 12px);bottom:max(12px,var(--sb))}
+ #mobileCover{padding-right:calc(var(--sr) + 8px);padding-left:calc(var(--sl) + 8px)}
+ #garage #interact{bottom:max(var(--sb),14px)}
+ #garage #footTools{left:calc(var(--sl) + 12px)}
+ #tools button#quality{width:auto;padding:0 10px}
+}
 </style></head><body>
 <canvas id="world"></canvas><div class="full" id="shade"></div>
 <div id="app">
@@ -988,7 +1033,12 @@ body{--ink:#131324;--shade4:#100f21db}
 <button id="camera" class="round" title="Change camera (C)" aria-label="Change camera" hidden><svg viewBox="0 0 24 24"><path d="M3 7H7L9 4H15L17 7H21V20H3Z"/><circle cx="12" cy="13" r="4"/></svg></button>
 <button id="pause" class="round" title="Pause (Esc)" aria-label="Pause" hidden><svg viewBox="0 0 24 24" style="stroke-width:3"><path d="M8 5V19M16 5V19"/></svg></button>
 <button id="screen" class="round" title="Fullscreen (F)" aria-label="Fullscreen"><svg viewBox="0 0 24 24"><path d="M3 9V4H9M15 4H21V9M21 15V20H15M9 20H3V15"/></svg></button>
-</div></div>
+</div>
+<dialog id="wideHelp" aria-labelledby="wideTitle">
+ <strong id="wideTitle">Play in landscape</strong>
+ <p id="wideSteps"></p>
+ <button id="wideClose">Got it</button>
+</dialog></div>
 
 
 <script>
@@ -88706,8 +88756,49 @@ function toggle(){
  mute=!mute;$('#wave').setAttribute('d',mute?'M16 9L22 15M16 15L22 9':'M16 8Q20 12 16 16M19 5Q26 12 19 19');
  $('#sound').setAttribute('aria-label',mute?'Enable sound':'Mute sound');sound()
 }
+const fullElement=()=>document.fullscreenElement||document.webkitFullscreenElement;
+const installed=()=>window.navigator?.standalone||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches;
+let displayPending=false;
+function scheduleDisplay(){
+ if(displayPending)return;
+ displayPending=true;
+ requestAnimationFrame(()=>{
+  displayPending=false;resize();
+  if(mode==='paused'||mode==='done'||sheet||guideOpen)render(0)
+ })
+}
+function wireDisplay(){
+ const sync=()=>{
+  const active=!!fullElement();
+  $('#screen').setAttribute('aria-label',active?'Exit fullscreen':'Fullscreen');
+  if(!active)try{window.screen?.orientation?.unlock?.()}catch{}
+  scheduleDisplay()
+ };
+ document.addEventListener('fullscreenchange',sync);
+ document.addEventListener('webkitfullscreenchange',sync);
+ $('#wideClose').onclick=()=>$('#wideHelp').close()
+}
+function wideHelp(){
+ if(mode==='race'||mode==='count')pause();
+ const nav=window.navigator||{},apple=/iPhone|iPad|iPod/.test(nav.userAgent)||(/Mac/.test(nav.platform)&&nav.maxTouchPoints>1);
+ $('#wideSteps').textContent=installed()?'You’re already in app mode. Turn off portrait lock and rotate your phone sideways.':
+ apple?'Open this link in Safari. Tap Share → Add to Home Screen. Enable “Open as Web App” if shown, then tap Add. Launch Afterglow from its icon and turn your phone sideways.':
+ coarse()?'Open the link in Chrome. Tap ⋮ → Add to Home screen → Install app if offered. Launch Afterglow from its icon and rotate your phone sideways.':'Allow fullscreen in your browser or use its View menu to enter fullscreen.';
+ if(!$('#wideHelp').open)$('#wideHelp').showModal()
+}
 async function fullscreen(){
- try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{show('#screen',false)}
+ const root=document.documentElement;
+ if(fullElement()){
+  try{await (document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch{}
+  return
+ }
+ const enter=root.requestFullscreen||root.webkitRequestFullscreen;
+ if(!enter||document.fullscreenEnabled===false&&!root.webkitRequestFullscreen)return wideHelp();
+ try{
+  if(root.requestFullscreen)await enter.call(root,{navigationUI:'hide'});
+  else enter.call(root)
+ }catch{return wideHelp()}
+ if(coarse())try{await window.screen.orientation.lock('landscape')}catch{}
 }
 function reset(){
  cars.forEach((c,i)=>Object.assign(c,{s:-49+i*8.4,x:i%2?2.35:-2.35,v:0,vx:0,yaw:0,spin:0,stop:false,done:false,
@@ -89880,11 +89971,12 @@ function gradeFrame(dt,menu,realScene=scene){
  renderer.setRenderTarget(canvasFrame);renderer.render(realScene,cam);
  if(driverView())renderInterior(dt);
  finalPass.uniforms.cabin.value=driverView()?1:0;
- if(quality!==2){
+ const bloom=quality!==2&&(quality===1||adaptive>.7);
+ if(bloom){
   screenQuad.material=highlights;renderer.setRenderTarget(glareA);renderer.render(quadScene,quadCam);
   screenQuad.material=spreadPass;renderer.setRenderTarget(glareB);renderer.render(quadScene,quadCam)
  }
- finalPass.uniforms.doBloom.value=quality===2?0:1;
+ finalPass.uniforms.doBloom.value=bloom?1:0;
  finalPass.uniforms.speed.value=menu||reduced?0:clamp((me.v-21)/68+(boosting?.21:0));
  screenQuad.material=finalPass;renderer.setRenderTarget(null);renderer.render(quadScene,quadCam)
 }
@@ -89892,12 +89984,17 @@ const tiers=['Auto','Ultra','Performance'];
 let reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let quality=0,adaptive=1,elapsed=0,samples=0,slowSamples=0,fastSamples=0,displayFPS=false;
 try{let lastQuality=Number(localStorage.getItem('afterglow.gfx'));if([0,1,2].includes(lastQuality))quality=lastQuality}catch{}
+let displayKey='';
 function resize(){
  let w=max(1,innerWidth),h=max(1,innerHeight);
  let budget=quality===1?4700000:quality===2?1270000:2550000;
  let scale=min(devicePixelRatio||1,quality===1?2:quality===2?1:1.65,sqrt(budget/(w*h)))*(quality===0?adaptive:1);
- renderer.setPixelRatio(scale);renderer.setSize(w,h,false);renderer.getDrawingBufferSize(res.value);
- let W=res.value.x,H=res.value.y,reflection=quality===2?.36:quality===1?.8:.56;
+ const key=[w,h,scale,quality].join('/');
+ if(key===displayKey)return;
+ displayKey=key;
+ if(renderer.getPixelRatio?.()!==scale)renderer.setPixelRatio(scale);
+ renderer.setSize(w,h,false);renderer.getDrawingBufferSize(res.value);
+ let W=res.value.x,H=res.value.y,reflection=quality===2?.36:quality===1?.8:.56*adaptive;
  rt.setSize(max(1,Math.floor(W*reflection)),max(1,Math.floor(H*reflection)));
  let ms=quality===1?min(4,renderer.capabilities?.maxSamples||0):0;
  if(ms!==canvasFrame.samples){canvasFrame.dispose();canvasFrame.samples=ms}
@@ -89919,14 +90016,14 @@ $('#quality').onclick=qualityNext;
 function sampleRateFrame(dt){
  if(dt<=0||dt>1)return;
  elapsed+=dt;samples++;
- if(elapsed<1.3)return;
+ if(elapsed<.68 || (elapsed<1.3 && (quality!==0 || samples/elapsed>=40 || !coarse())))return;
  let fps=samples/elapsed;
  if(displayFPS)$('#perf').textContent=Math.round(fps)+' FPS   ·   '+res.value.x+' × '+res.value.y+'   ·   '+tiers[quality];
  elapsed=samples=0;
  if(quality||(mode!=='race'&&mode!=='garage'))return;
  slowSamples=fps<51?slowSamples+1:0;
  fastSamples=fps>58?fastSamples+1:0;
- if(slowSamples>=2&&adaptive>.64){adaptive=max(.64,adaptive-.115);slowSamples=0;resize()}
+ if(slowSamples>=2&&adaptive>.64){adaptive=max(.64,Math.round((adaptive-(fps<35&&coarse()?.18:.115))*1000)/1000);slowSamples=0;resize()}
  if(fastSamples>=7&&adaptive<1){adaptive=min(1,adaptive+.06);fastSamples=0;resize()}
 }
 
@@ -93263,7 +93360,7 @@ function wireControls(){
  });
  click('#pit',returnToPad);click('#editRace',openBook);click('#quit',home);
  click('#sound',()=>{readySound();toggle()});click('#screen',fullscreen);
- if(!document.fullscreenEnabled)show('#screen',false);
+ wireDisplay();
  click('#garageHome',home);click('#drawerClose',()=>openTab('home'));click('#apply',()=>openTab('home'));
  click('#pull',startPull);click('#bayLights',toggleLamps);click('#seat',switchSeat);click('#interact',interact);click('#honk',activateHorn);
  click('#closeBook',closeBook);click('#eventStart',()=>commitBook());click('#eventGarage',()=>commitBook(true));
@@ -93432,7 +93529,7 @@ function wireControls(){
  }
  document.addEventListener('visibilitychange',()=>{if(document.hidden)loseFocus();else last=performance.now()});
  window.addEventListener('blur',loseFocus);
- window.addEventListener('resize',()=>{resize();if(mode==='paused'||mode==='done')render(0)})
+ window.addEventListener('resize',scheduleDisplay);window.visualViewport?.addEventListener('resize',scheduleDisplay)
 }
 let oldButtons=0;
 function pollPad(){
@@ -96551,7 +96648,7 @@ function init(){
 init();
 
 ;(()=>{
- const current='c359dae1370f7c8a';
+ const current='b9b56c49b4095544';
  let pending='',busy=false;
  const button=document.createElement('button');
  button.textContent='Update ready · Reload';
