@@ -917,6 +917,25 @@ body{--ink:#131324;--shade4:#100f21db}
 .xpBand span,.xpResult{font-size:12px;color:#75efff;font-weight:800;letter-spacing:.05em}
 .xpBand i{grid-column:1/-1;height:6px;background:#ffffff22;border-radius:4px;overflow:hidden}
 .xpBand i:after{content:'';display:block;background:linear-gradient(90deg,#79f2ff,#e2ff56);height:100%;transform-origin:left;transform:scaleX(var(--progress))}
+
+/* Keep the driver's sightline clear on landscape phones. */
+@media (orientation:landscape) and (min-width:530px) and (pointer:coarse),(orientation:landscape) and (min-width:530px) and (max-width:640px){
+ #hud{--pedal:clamp(44px,min(8vw,17dvh),78px)}
+ #pad button{width:var(--pedal);height:var(--pedal)}
+ #hud #pad section{gap:5px}
+ #hud #pulseHub{bottom:max(var(--sb),11px);left:calc(50% + (var(--sl) - var(--sr)) / 2);width:min(246px,calc(100vw - var(--sl) - var(--sr) - 6 * var(--pedal) - 58px));font-size:clamp(9px,1.65vw,12px)}
+ #hud #pulseActions button{min-height:40px;padding:4px;white-space:normal;line-height:1.07}
+ #hud #pulseSource{position:absolute;top:auto;bottom:calc(100% + 2px);font-size:9px;text-shadow:0 1px 4px #05041a}
+ #hud #pulseTank{margin-top:3px;height:4px}
+ #hud #count{top:29%;font-size:clamp(46px,19dvh,82px)}
+ #hud #notice,#hud #gridTitle{top:max(48px,16dvh);padding:4px 9px;font-size:clamp(10px,3.35dvh,14px)}
+ #hud #format{left:calc(51% + (var(--sl) - var(--sr)) / 2);max-width:calc(100vw - 392px - var(--sl) - var(--sr));top:11px;font-size:10px;padding:6px 8px}
+}
+@media (orientation:landscape) and (max-width:605px){
+ #hud #format{left:51%;letter-spacing:0;font-size:9px;max-width:130px}
+ #hud #stats .stat:nth-child(3){display:none}
+}
+#shareLap{color:#91f3ff;border:1px solid #91f3ff77;border-radius:28px;padding:10px 18px}
 </style></head><body>
 <canvas id="world"></canvas><div class="full" id="shade"></div>
 <div id="app">
@@ -92291,7 +92310,8 @@ const powers=(()=>{
   setText('#pulseSource',label+'  ·  '+Math.round(charge*100)+'%');
   $('#pulseSource').classList.toggle('icing',p.onTrail);
   const overheating=p.hot&&time-p.skillAt>1.8;
-  if(cold){
+  if(cold&&!$('#gridTitle').hidden)setText('#notice','');
+  else if(cold){
    const trigger=coarse()?'GO':gamepad?'RT':'W';
    const early=launchAt!==null&&launchAt<-.55001;
    const tip=time<-.55?(gas>.5?'LIFT OFF FOR PERFECT START':'PERFECT START  /  WAIT FOR IT'):
@@ -93246,7 +93266,7 @@ function change(m){
  let playing=m==='race'||m==='count';show('#manual',!playing);
  show('#hud',playing);show('#pause',playing);show('#camera',playing);show('#menu',m==='menu');show('#quality',!playing);
  show('#garage',m==='garage');show('#panel',m==='paused'||m==='done');show('#tools',!sheet);
- setText('#raceName',venues[routeId].name+'   /   '+(meet?.bank?'Overtime':events[eventId].name));
+ setText('#raceName',venues[routeId].name+'   /   '+(meet?.title||events[eventId].name));
  sound();syncPocket(true)
 }
 function closeSheets(){
@@ -93423,8 +93443,8 @@ function hud(){
  $('#charge div').style.transform='scaleX('+charge+')';
  setText('#boost',draft&&!boosting?'Drafting +':boosting?'Boosting':drift&&slip>.32&&abs(me.rearSlip)>.04?'Drift +':'Boost');
  const grid=$('#gridTitle');
- if(time<-1.1&&!reduced&&!practice){
-  grid.hidden=false;grid.style.opacity=clamp((-time-1.1)*3)
+ if(time<-1.68&&!reduced&&!practice){
+  grid.hidden=false;grid.style.opacity=clamp((-time-1.68)*4)
  }else grid.hidden=true;
  if(time<-1.1)setText('#gridTitle',venues[routeId].name+'   /   '+(meet?.title||events[eventId].name));
  setText('#count',time<0?Math.ceil(-time-1e-6):time<.75?'GO':'');
@@ -93540,17 +93560,17 @@ function wireControls(){
  const contacts=new Map(),held=new Set(),buttons=Array.from(document.querySelectorAll('[data-key]'));
  function sync(key){
   let pressed=false;
-  for(const q of contacts.values())if(q.key===key)pressed=true;
+  for(const q of contacts.values())if(q.key===key||q.extra===key)pressed=true;
   keys[key]=pressed||held.has(key);
   for(const el of buttons)if(el.dataset.key===key||key==='coast'&&el.dataset.key==='KeyW'){
-   el.classList.toggle('active',Array.from(contacts.values()).some(q=>q.button===el))
+   el.classList.toggle('active',Array.from(contacts.values()).some(q=>q.button===el||q.extra===el.dataset.key))
   }
  }
  releasePad=()=>{contacts.clear();held.clear()};
  function release(id){
   const q=contacts.get(id);
   if(!q)return;
-  contacts.delete(id);sync(q.key)
+  contacts.delete(id);sync(q.key);if(q.extra)sync(q.extra)
  }
  function pointButton(el,id){
   let key=el.dataset.key;
@@ -93562,13 +93582,26 @@ function wireControls(){
   el.onpointerdown=e=>{
    const garageRev=el.dataset.key==='KeyV'&&mode==='garage'&&!phoneTab&&!guideOpen;
    if((!garageRev&&!['race','count'].includes(mode))||sheet||e.button>0)return;
-   el.setPointerCapture(e.pointerId);readySound();pointButton(el,e.pointerId)
+   el.setPointerCapture(e.pointerId);readySound();pointButton(el,e.pointerId);
+   const q=contacts.get(e.pointerId);
+   if(e.pointerType==='touch'||e.pointerType==='pen')q.startY=e.clientY
   };
   el.onpointermove=e=>{
    const id=e.pointerId,q=contacts.get(id);
-   if(!q||!['KeyA','KeyD'].includes(q.key))return;
+   if(!q)return;
+   const steering=q.key==='KeyA'||q.key==='KeyD';
+   if(q.startY!=null&&(steering||q.key==='KeyW'&&!autoGas)){
+    const lift=q.startY-e.clientY,extra=steering?'Space':'ShiftLeft';
+    // Two separate thresholds keep a thumb near the edge from chattering.
+    if((!q.extra&&lift>=28)||(q.extra&&lift<=13)){
+     q.extra=q.extra?null:extra;sync(extra)
+    }
+   }
+   if(!steering)return;
    const hit=document.elementFromPoint?.(e.clientX,e.clientY)?.closest?.('[data-key]');
-   if(hit&&['KeyA','KeyD'].includes(hit.dataset.key))pointButton(hit,id)
+   if(hit&&['KeyA','KeyD'].includes(hit.dataset.key)&&hit!==q.button){
+    pointButton(hit,id);contacts.get(id).startY=e.clientY
+   }
   };
   el.onlostpointercapture=el.onpointercancel=el.onpointerup=e=>{
    if(e.pointerId!=null)release(e.pointerId);
@@ -94183,12 +94216,12 @@ const tips={
  road:'<b>Start accelerating in the last 0.55 seconds for a perfect launch.</b> Draft, drift or follow a glowing wake to recharge. Your move, block and boost share one tank. Blocking right before impact refunds half the cost. Hit an orange switch to send a hazard to the other side. Take blue ramps and tap the handbrake in the air. Press M for sound, G for graphics, I for FPS.',
  studio:'<b>Click a station to walk to it.</b> Press E to interact or hop in. The stairs lead to your wardrobe, stereo, trophies, display cars and last race on TV. Spend race credits in Market to unlock rides or parts marked ◆. Pick My place to decorate or move up. Use 1 for Paint, 2 for Tune, 3 for Vehicles, 4 for Race setup.',
  video:'<b>Capture the pass.</b> Open a replay from the pause or finish screen. The timeline holds up to six minutes. Saving a photo leaves out the controls.',
- events:'<b>Open your phone and choose Races.</b> A day runs for 40 minutes. Book an event, jump ahead, or start an Arcade mode now. The Grand Prix saves after each round. Challenge drivers in Messages to earn their Club outfits. Finish clean races together to unlock loft visits. <b>12 event medals.</b> Win a circuit or Switchback race, or run a clean time trial without hitting a barrier. Collect three medals for Prism paint and all twelve for Gold.'
+ events:'<b>Open your phone and choose Races.</b> A day runs for 40 minutes. Book an event, jump ahead, or start an Arcade mode now. The Grand Prix saves after each round. Challenge drivers in Messages to earn their Club outfits. Finish clean races together to unlock loft visits. <b>15 event medals.</b> Win a circuit or Switchback race, or run a clean time trial without hitting a barrier. Collect three medals for Prism paint and all fifteen for Gold.'
 };
 function explain(tab){
  document.querySelectorAll('[data-guide]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.guide===tab)));
  let body=tab==='events'?'<div class="guideModes">'+[...Object.values(events),...['neon','overtime','cup','crown','team','last','roll','test'].map(k=>({name:formats[k][0],info:formats[k][1]}))].map(e=>'<p><b>'+e.name+'</b> &nbsp; '+e.info+'</p>').join('')+
- '<p><b>Auto throttle</b> starts at green. Brake to slow down or hold Coast on touch. Time your own launch for a perfect start.<br><b>Assisted</b> steering anticipates bends while you pick the line. <b>Direct</b> gives you full control of direction.</p></div>':
+ '<p><b>Two thumbs</b> Slide up from a steering arrow to drift. Slide up from GO to boost while accelerating. Slide back down to release.<br><b>Auto throttle</b> starts at green. Brake to slow down or hold Coast on touch. Time your own launch for a perfect start.<br><b>Assisted</b> steering anticipates bends while you pick the line. <b>Direct</b> gives you full control of direction.</p></div>':
  '<div class="bindings"><div class="binding head"><span>Action</span><span>Keyboard</span><span>Controller</span></div>'+
  manual[tab].map(row=>'<div class="binding"><span>'+row.join('</span><span>')+'</span></div>').join('')+'</div>';
  $('#guideCopy').innerHTML=body+'<p class="guideTip">'+tips[tab]+'</p>'
@@ -95159,7 +95192,7 @@ const neon=(()=>{
    '<div class="neonHero pr-'+v+'"><small>'+venues[v].name+'</small><strong>'+fmt(pick.target)+(pick.friend?' to beat':' pts')+'</strong><span>Best '+fmt(record)+'  ·  '+specs[garageId].name+'</span></div>'+
    act('neonGo',v,'Race two laps  →','pPrimary neonGo')+
    '<div class="neonRules"><b>◆</b> Gold adds points. Chain up to ×5.<br><b>ϟ</b> Blue refills 32% boost and saves your chain.</div>'+
-   noteP('Release a drift for a speed burst. Score for clean passes, tricks and finishing position. Miss a pair and the chain resets.')+
+   noteP((coarse()?'Slide up from a steering arrow to drift. Slide up from GO to boost. ':'Hold Space while turning to drift. ')+ 'Release a drift for a speed burst. Score for close passes, tricks and finishing position. Miss a pair and the chain resets.')+
    (pick.date?noteP(career.dailyNeon===pick.date?'Daily bonus collected. New course at 00:00 UTC.':'Earn 900 CR for '+fmt(d.target)+' points today. Resets at 00:00 UTC.'):'')+
    (record?act('neonShare',v,'Challenge a friend  ·  '+fmt(record),'pSoft'):'')+
    capP('Championship  /  '+stars()+' of 15 stars')+
@@ -97346,7 +97379,7 @@ function init(){
 init();
 
 ;(()=>{
- const current='131476271cd4122f';
+ const current='c72d3c737c2ba086';
  let pending='',busy=false;
  const button=document.createElement('button');
  button.textContent='Update ready · Reload';
